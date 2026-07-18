@@ -55,7 +55,7 @@ jobs:
             -x '*.git*' 'scripts/*' 'node_modules/*'
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: chrome-adblock-fast-${{ steps.version.outputs.version }}
           path: chrome-adblock-fast-${{ steps.version.outputs.version }}.zip
