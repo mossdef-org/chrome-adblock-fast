@@ -104,6 +104,10 @@ async function testConnection() {
 	}
 }
 
+// Safari can leave the tab title blank for extension pages; set it again
+// once the page is live.
+document.title = 'AdBlock-Fast Controller Settings';
+
 btnSave.addEventListener('click', saveSettings);
 btnTest.addEventListener('click', testConnection);
 
