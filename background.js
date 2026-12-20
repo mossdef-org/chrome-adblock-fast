@@ -11,6 +11,7 @@ import {
 	resolveState,
 	checkCompat,
 	updateIcon,
+	setTabIcon,
 	updateBadge,
 	getConfig,
 	getSessionState,
@@ -202,10 +203,16 @@ chrome.alarms.get(ALARM_NAME).then((alarm) => {
 	if (!alarm) setupPolling();
 });
 
-// Re-apply the icon to a tab when it becomes active (see updateIcon)
-chrome.tabs.onActivated.addListener(async () => {
+// Re-apply the icon to a tab when it becomes active or loads a page
+// (see updateIcon in lib/state.js)
+async function refreshTabIcon(tabId) {
 	const session = await getSessionState();
-	await updateIcon(resolveState(session.lastStatus, session.pauseEndTime));
+	await setTabIcon(tabId, resolveState(session.lastStatus, session.pauseEndTime));
+}
+
+chrome.tabs.onActivated.addListener((info) => refreshTabIcon(info.tabId));
+chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+	if (changeInfo.status === 'complete') refreshTabIcon(tabId);
 });
 
 // Re-setup polling when config changes
