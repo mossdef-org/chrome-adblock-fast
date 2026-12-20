@@ -202,6 +202,12 @@ chrome.alarms.get(ALARM_NAME).then((alarm) => {
 	if (!alarm) setupPolling();
 });
 
+// Re-apply the icon to a tab when it becomes active (see updateIcon)
+chrome.tabs.onActivated.addListener(async () => {
+	const session = await getSessionState();
+	await updateIcon(resolveState(session.lastStatus, session.pauseEndTime));
+});
+
 // Re-setup polling when config changes
 chrome.storage.onChanged.addListener((changes, areaName) => {
 	if (areaName === 'local' && changes.pollInterval) {
