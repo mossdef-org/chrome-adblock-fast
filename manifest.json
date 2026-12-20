@@ -2,7 +2,7 @@
 	"manifest_version": 3,
 	"name": "AdBlock-Fast Controller",
 	"version": "1.2.5.5",
-	"description": "Control adblock-fast on your OpenWrt router from the Chrome toolbar",
+	"description": "Control adblock-fast on your OpenWrt router from the browser toolbar",
 	"permissions": [
 		"storage",
 		"alarms"
