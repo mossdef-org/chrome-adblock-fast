@@ -39,11 +39,13 @@ async function pollStatus() {
 	const config = await getConfig();
 	if (!config.routerUrl) {
 		await updateIcon('unknown');
+		await updateBadge(null);
 		return;
 	}
 
 	if (!await hasHostPermission(config.routerUrl)) {
 		await updateIcon('unknown');
+		await updateBadge(null);
 		return;
 	}
 
@@ -139,6 +141,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 			const session = await getSessionState();
 			const config = await getConfig();
 			const state = resolveState(session.lastStatus, session.pauseEndTime);
+			// Some browsers (Safari) revert the toolbar icon to the manifest
+			// default; re-apply it whenever the popup is opened.
+			await updateIcon(state);
+			await updateBadge(session.lastStatus, state);
 			sendResponse({
 				state: state,
 				status: session.lastStatus,
@@ -189,6 +195,12 @@ async function setupPolling() {
 
 chrome.runtime.onInstalled.addListener(setupPolling);
 chrome.runtime.onStartup.addListener(setupPolling);
+
+// Non-persistent backgrounds (Safari) may lose the alarm without firing
+// onStartup; recreate it on any wake if it is missing.
+chrome.alarms.get(ALARM_NAME).then((alarm) => {
+	if (!alarm) setupPolling();
+});
 
 // Re-setup polling when config changes
 chrome.storage.onChanged.addListener((changes, areaName) => {
