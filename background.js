@@ -185,7 +185,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 // Set up polling on install/startup
 async function setupPolling() {
 	const config = await getConfig();
-	const interval = Math.max(config.pollInterval || 30, 10);
+	const interval = config.pollInterval; // clamped by getConfig
 	await chrome.alarms.clear(ALARM_NAME);
 	await chrome.alarms.create(ALARM_NAME, {
 		delayInMinutes: 0.1,
