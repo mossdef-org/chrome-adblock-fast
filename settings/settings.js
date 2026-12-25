@@ -1,7 +1,12 @@
 'use strict';
 
 import { login, getInitStatus } from '../lib/ubus-client.js';
-import { getConfig, saveConfig, requestHostPermission } from '../lib/state.js';
+import {
+	getConfig,
+	saveConfig,
+	requestHostPermission,
+	clampPollInterval,
+} from '../lib/state.js';
 
 const API_USERNAME = 'adblock-fast-api';
 
@@ -26,7 +31,7 @@ async function loadSettings() {
 	const config = await getConfig();
 	elRouterUrl.value = config.routerUrl || '';
 	elPassword.value = config.password || '';
-	elPollInterval.value = config.pollInterval || 30;
+	elPollInterval.value = config.pollInterval;
 }
 
 async function saveSettings() {
@@ -34,7 +39,7 @@ async function saveSettings() {
 		routerUrl: elRouterUrl.value.trim().replace(/\/+$/, ''),
 		username: API_USERNAME,
 		password: elPassword.value,
-		pollInterval: Math.max(10, Math.min(240, parseInt(elPollInterval.value) || 30)),
+		pollInterval: clampPollInterval(elPollInterval.value),
 	};
 
 	if (!config.routerUrl) {
@@ -87,7 +92,7 @@ async function testConnection() {
 			routerUrl: routerUrl,
 			username: API_USERNAME,
 			password: password,
-			pollInterval: Math.max(10, Math.min(240, parseInt(elPollInterval.value) || 30)),
+			pollInterval: clampPollInterval(elPollInterval.value),
 		};
 		await saveConfig(config);
 		chrome.runtime.sendMessage({ action: 'configSaved' });
